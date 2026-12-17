@@ -11,3 +11,7 @@ class DefaultContainerApp : ContainerApp {
         FirebaseRepositorySiswa()
     }
 }
+
+class AplikasiDataSiswa : Application() {
+    lateinit var container: ContainerApp
+}
