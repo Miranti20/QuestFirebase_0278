@@ -10,3 +10,5 @@ Formulir Edit Data Siswa
 ampilan Detail Data Siswa
 <img width="164" height="347" alt="Screenshot 2026-12-18 051707" src="https://github.com/user-attachments/assets/cba326f7-970f-4625-bac5-eaac20f7412f" />
 
+data Siswa yang Tersimpan di Cloud Firestore
+<img width="881" height="439" alt="Screenshot 2026-12-18 052002" src="https://github.com/user-attachments/assets/cd160620-afb7-4eb7-8b17-3a4ea87afb87" />
