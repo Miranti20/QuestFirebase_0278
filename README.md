@@ -7,3 +7,6 @@ Formulir Tambah Data Siswa
 Formulir Edit Data Siswa
 <img width="161" height="355" alt="Screenshot 2026-12-18 051627" src="https://github.com/user-attachments/assets/06af5b2c-dc4d-4dbc-ba5f-31ac1a08b5b0" />
 
+ampilan Detail Data Siswa
+<img width="164" height="347" alt="Screenshot 2026-12-18 051707" src="https://github.com/user-attachments/assets/cba326f7-970f-4625-bac5-eaac20f7412f" />
+
