@@ -4,4 +4,6 @@ Halaman Utama Saat Daftar Siswa Kosong
 Formulir Tambah Data Siswa
 <img width="164" height="353" alt="Screenshot 2026-12-18 051241" src="https://github.com/user-attachments/assets/f61eb74d-fdce-4384-8480-e90112f5dcb9" />
 
+Formulir Edit Data Siswa
+<img width="161" height="355" alt="Screenshot 2026-12-18 051627" src="https://github.com/user-attachments/assets/06af5b2c-dc4d-4dbc-ba5f-31ac1a08b5b0" />
 
