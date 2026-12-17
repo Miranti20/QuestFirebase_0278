@@ -12,3 +12,6 @@ ampilan Detail Data Siswa
 
 data Siswa yang Tersimpan di Cloud Firestore
 <img width="881" height="439" alt="Screenshot 2026-12-18 052002" src="https://github.com/user-attachments/assets/cd160620-afb7-4eb7-8b17-3a4ea87afb87" />
+
+Dialog Konfirmasi Penghapusan Data Siswa
+<img width="167" height="353" alt="Screenshot 2026-12-18 052403" src="https://github.com/user-attachments/assets/27401e2a-5375-4544-852d-a335aeaedad1" />
