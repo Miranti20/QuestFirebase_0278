@@ -6,6 +6,11 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import com.example.tugas11.view.route.DestinasiHome
+import androidx.navigation.compose.composable
+import com.example.tugas11.view.HomeScreen
+import com.example.tugas11.view.route.DestinasiDetail
+import com.example.tugas11.view.route.DestinasiEntry
+
 
 @Composable
 fun DataSiswaApp(
@@ -25,3 +30,15 @@ fun HostNavigasi(
         startDestination = DestinasiHome.route,
         modifier = Modifier
     ) {
+        composable(DestinasiHome.route) {
+            HomeScreen(
+                navigateToItemEntry = {
+                    navController.navigate(DestinasiEntry.route)
+                },
+                navigateToItemUpdate = {
+                    navController.navigate("${DestinasiDetail.route}/${it}")
+                }
+            )
+        }
+
+
