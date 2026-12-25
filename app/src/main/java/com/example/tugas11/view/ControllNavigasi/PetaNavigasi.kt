@@ -10,7 +10,7 @@ import androidx.navigation.compose.composable
 import com.example.tugas11.view.HomeScreen
 import com.example.tugas11.view.route.DestinasiDetail
 import com.example.tugas11.view.route.DestinasiEntry
-
+import com.example.tugas11.view.EntrySiswaScreen
 
 @Composable
 fun DataSiswaApp(
@@ -40,5 +40,15 @@ fun HostNavigasi(
                 }
             )
         }
+
+        composable(DestinasiEntry.route) {
+            EntrySiswaScreen(
+                navigateBack = {
+                    navController.navigate(DestinasiHome.route)
+                }
+            )
+        }
+    }
+}
 
 
