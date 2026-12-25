@@ -1,92 +1,98 @@
 package com.example.tugas11.viewmodel
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.tugas11.R
 import com.example.tugas11.modeldata.DetailSiswa
+import com.example.tugas11.modeldata.UIStateSiswa
 import com.example.tugas11.modeldata.toDataSiswa
 import com.example.tugas11.modeldata.toDetailSiswa
 import com.example.tugas11.repositori.RepositorySiswa
+import com.example.tugas11.view.route.DestinasiEdit
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-data class EditSiswaUiState(
-    val detailSiswa: DetailSiswa? = null,
-    val isLoading: Boolean = false,
-    val isSaving: Boolean = false,
-    val isSaved: Boolean = false,
-    val errorRes: Int? = null
-) {
-    val isEntryValid: Boolean
-        get() = detailSiswa?.let {
-            it.nama.isNotBlank() && it.alamat.isNotBlank() && it.telpon.isNotBlank()
-        } == true
-}
-
 class EditViewModel(
-    private val idSiswa: Long,
+    savedStateHandle: SavedStateHandle,
     private val repositorySiswa: RepositorySiswa
 ) : ViewModel() {
-    private val _uiState = MutableStateFlow(EditSiswaUiState())
-    val uiState = _uiState.asStateFlow()
+
+    private val idSiswa = checkNotNull(
+        savedStateHandle.get<String>(DestinasiEdit.itemIdArg)?.toLongOrNull()
+    ) { "ID siswa untuk halaman Edit tidak valid" }
+
+    var uiStateSiswa by mutableStateOf<UIStateSiswa?>(null)
+        private set
+
+    var isLoading by mutableStateOf(false)
+        private set
+
+    var isSaving by mutableStateOf(false)
+        private set
+
+    var saveFailed by mutableStateOf(false)
+        private set
 
     init {
         loadSiswa()
     }
 
     fun loadSiswa() {
-        val current = _uiState.value
-        if (current.isLoading || current.isSaving || current.isSaved) return
-
-        _uiState.value = EditSiswaUiState(isLoading = true)
+        if (isLoading || isSaving) return
+        isLoading = true
 
         viewModelScope.launch {
             try {
-                val siswa = repositorySiswa.getSatuSiswa(idSiswa)
-                _uiState.value = EditSiswaUiState(
-                    detailSiswa = siswa?.toDetailSiswa(),
-                    errorRes = if (siswa == null) R.string.gagal else null
-                )
+                uiStateSiswa = repositorySiswa.getSatuSiswa(idSiswa)
+                    ?.toDetailSiswa()
+                    ?.let(::buatUiState)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _uiState.value = EditSiswaUiState(errorRes = R.string.gagal)
+                uiStateSiswa = null
+            } finally {
+                isLoading = false
             }
         }
     }
 
     fun updateUiState(detailSiswa: DetailSiswa) {
-        val current = _uiState.value
-        if (current.isSaving || current.isSaved) return
+        if (isSaving || uiStateSiswa == null) return
 
-        _uiState.value = current.copy(detailSiswa = detailSiswa, errorRes = null)
+        uiStateSiswa = buatUiState(detailSiswa)
+        saveFailed = false
     }
 
-    fun simpanSiswa() {
-        val current = _uiState.value
-        val detailSiswa = current.detailSiswa ?: return
-        if (!current.isEntryValid || current.isSaving || current.isSaved) return
+    suspend fun editSatuSiswa(): Boolean {
+        val state = uiStateSiswa ?: return false
+        if (!state.isEntryValid || isSaving) return false
 
-        _uiState.value = current.copy(isSaving = true, errorRes = null)
+        isSaving = true
+        saveFailed = false
 
-        viewModelScope.launch {
-            try {
-                val siswa = detailSiswa.copy(
-                    id = idSiswa,
-                    nama = detailSiswa.nama.trim(),
-                    alamat = detailSiswa.alamat.trim(),
-                    telpon = detailSiswa.telpon.trim()
-                ).toDataSiswa()
-
-                repositorySiswa.editSatuSiswa(id = idSiswa, siswa = siswa)
-                _uiState.value = current.copy(isSaved = true, errorRes = null)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                _uiState.value = current.copy(errorRes = R.string.gagal)
-            }
+        return try {
+            val siswa = state.detailSiswa.copy(id = idSiswa).toDataSiswa()
+            repositorySiswa.editSatuSiswa(idSiswa, siswa)
+            true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            saveFailed = true
+            false
+        } finally {
+            isSaving = false
         }
+    }
+
+    private fun buatUiState(detailSiswa: DetailSiswa): UIStateSiswa {
+        return UIStateSiswa(
+            detailSiswa = detailSiswa,
+            isEntryValid = detailSiswa.nama.isNotBlank() &&
+                    detailSiswa.alamat.isNotBlank() &&
+                    detailSiswa.telpon.isNotBlank()
+        )
     }
 }
