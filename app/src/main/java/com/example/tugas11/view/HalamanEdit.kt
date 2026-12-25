@@ -17,6 +17,9 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -66,5 +69,21 @@ fun EditSiswaScreen(
                         },
                         modifier = Modifier.fillMaxWidth()
                     )
+
+                    if (viewModel.saveFailed) {
+                        Text(
+                            text = stringResource(R.string.gagal),
+                            color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.padding(
+                                dimensionResource(R.dimen.padding_medium)
+                            )
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
 
 
