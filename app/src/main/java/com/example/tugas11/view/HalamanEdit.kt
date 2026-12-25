@@ -15,7 +15,8 @@ import com.example.tugas11.viewmodel.PenyediaViewModel
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.ui.res.dimensionResource
-
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -50,7 +51,20 @@ fun EditSiswaScreen(
                     modifier = Modifier.fillMaxWidth()
                 )
 
-            }
-        }
-    }
-}
+                else -> {
+                    EntrySiswaBody(
+                        uiStateSiswa = uiStateSiswa.copy(
+                            isEntryValid = uiStateSiswa.isEntryValid && !viewModel.isSaving
+                        ),
+                        onSiswaValueChange = viewModel::updateUiState,
+                        onSaveClick = {
+                            coroutineScope.launch {
+                                if (viewModel.editSatuSiswa()) {
+                                    navigateBack()
+                                }
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+
