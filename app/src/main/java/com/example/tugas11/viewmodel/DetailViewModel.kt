@@ -1,70 +1,62 @@
+@file:OptIn(InternalSerializationApi::class)
+
 package com.example.tugas11.viewmodel
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.tugas11.R
 import com.example.tugas11.modeldata.Siswa
 import com.example.tugas11.repositori.RepositorySiswa
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import com.example.tugas11.view.route.DestinasiDetail
+import java.io.IOException
 import kotlinx.coroutines.launch
+import kotlinx.serialization.InternalSerializationApi
 
-data class DetailSiswaUiState(
-    val siswa: Siswa? = null,
-    val isLoading: Boolean = false,
-    val isDeleting: Boolean = false,
-    val isDeleted: Boolean = false,
-    val errorRes: Int? = null
-)
+sealed interface StatusUIDetail {
+    data class Success(val satusiswa: Siswa?) : StatusUIDetail
+    object Error : StatusUIDetail
+    object Loading : StatusUIDetail
+}
 
 class DetailViewModel(
-    private val idSiswa: Long,
+    savedStateHandle: SavedStateHandle,
     private val repositorySiswa: RepositorySiswa
 ) : ViewModel() {
-    private val _uiState = MutableStateFlow(DetailSiswaUiState())
-    val uiState = _uiState.asStateFlow()
+    private val idSiswa: Long =
+        savedStateHandle.get<String>(DestinasiDetail.itemIdArg)?.toLong()
+            ?: error("idSiswa tidak ditemukan di SavedStateHandle")
+
+    var statusUIDetail: StatusUIDetail by mutableStateOf(StatusUIDetail.Loading)
+        private set
 
     init {
-        loadSiswa()
+        getSatuSiswa()
     }
 
-    fun loadSiswa() {
-        val current = _uiState.value
-        if (current.isLoading || current.isDeleting || current.isDeleted) return
-
-        _uiState.value = DetailSiswaUiState(isLoading = true)
-
+    fun getSatuSiswa() {
         viewModelScope.launch {
-            try {
-                val siswa = repositorySiswa.getSatuSiswa(idSiswa)
-                _uiState.value = DetailSiswaUiState(
-                    siswa = siswa,
-                    errorRes = if (siswa == null) R.string.gagal else null
+            statusUIDetail = StatusUIDetail.Loading
+            statusUIDetail = try {
+                StatusUIDetail.Success(
+                    satusiswa = repositorySiswa.getSatuSiswa(idSiswa)
                 )
-            } catch (e: CancellationException) {
-                throw e
+            } catch (e: IOException) {
+                StatusUIDetail.Error
             } catch (e: Exception) {
-                _uiState.value = DetailSiswaUiState(errorRes = R.string.gagal)
+                StatusUIDetail.Error
             }
         }
     }
 
-    fun hapusSiswa() {
-        val current = _uiState.value
-        if (current.siswa == null || current.isDeleting || current.isDeleted) return
-
-        _uiState.value = current.copy(isDeleting = true, errorRes = null)
-
-        viewModelScope.launch {
-            try {
-                repositorySiswa.hapusSatuSiswa(idSiswa)
-                _uiState.value = DetailSiswaUiState(isDeleted = true)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                _uiState.value = current.copy(errorRes = R.string.gagal)
-            }
+    suspend fun hapusSatuSiswa() {
+        try {
+            repositorySiswa.hapusSatuSiswa(idSiswa)
+            println("Sukses Hapus Data: $idSiswa")
+        } catch (e: Exception) {
+            println("Gagal Hapus Data: ${e.message}")
         }
     }
 }
