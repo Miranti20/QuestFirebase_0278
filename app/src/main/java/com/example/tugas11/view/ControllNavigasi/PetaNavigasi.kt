@@ -11,6 +11,11 @@ import com.example.tugas11.view.HomeScreen
 import com.example.tugas11.view.route.DestinasiDetail
 import com.example.tugas11.view.route.DestinasiEntry
 import com.example.tugas11.view.EntrySiswaScreen
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
+import com.example.tugas11.view.DetailSiswaScreen
+import com.example.tugas11.view.route.DestinasiEdit
+
 
 @Composable
 fun DataSiswaApp(
@@ -48,6 +53,25 @@ fun HostNavigasi(
                 }
             )
         }
+
+        composable(
+            DestinasiDetail.routeWithArgs,
+            arguments = listOf(
+                navArgument(DestinasiDetail.itemIdArg) {
+                    type = NavType.StringType
+                }
+            )
+        ) {
+            DetailSiswaScreen(
+                navigateToEditItem = {
+                    navController.navigate("${DestinasiEdit.route}/$it")
+                },
+                navigateBack = {
+                    navController.navigate(DestinasiHome.route)
+                }
+            )
+        }
+
     }
 }
 
