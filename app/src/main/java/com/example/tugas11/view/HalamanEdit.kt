@@ -12,6 +12,10 @@ import com.example.tugas11.R
 import com.example.tugas11.view.route.DestinasiEdit
 import com.example.tugas11.viewmodel.EditViewModel
 import com.example.tugas11.viewmodel.PenyediaViewModel
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.ui.res.dimensionResource
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -34,3 +38,19 @@ fun EditSiswaScreen(
         }
     ) { innerPadding ->
         Column(modifier = Modifier.padding(innerPadding)) {
+            when {
+                viewModel.isLoading -> CircularProgressIndicator(
+                    modifier = Modifier.padding(
+                        dimensionResource(R.dimen.padding_medium)
+                    )
+                )
+
+                uiStateSiswa == null -> ErrorScreen(
+                    retryAction = viewModel::loadSiswa,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+            }
+        }
+    }
+}
